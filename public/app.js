@@ -10,6 +10,12 @@ const TICK_MS = 30 * 1000;
 // Tracks change far faster than programmes, but each poll reads a live stream
 // server-side, so this is as tight as is polite to the stations.
 const SONG_REFRESH_MS = 35 * 1000;
+
+/* iPhone, iPad and iPod. iPadOS asks for desktop sites and reports itself as a
+   Mac, so a touch screen is what gives it away. Every iOS browser is WebKit
+   underneath, so this covers Chrome and Firefox there too. */
+const IS_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (/mac/i.test(navigator.platform || "") && navigator.maxTouchPoints > 1);
 // Extra rounds a failing stream gets (after the direct try and the relay)
 // before the player shows the channel's page instead. Public hosts drop the odd
 // request, so one bad answer is not a verdict.
@@ -582,10 +588,20 @@ function attach(url, { audio = false, here = false } = {}) {
     return;
   }
 
-  // hls.js first, always. Chrome reports "maybe" for canPlayType of an HLS
-  // manifest but cannot actually play one without MSE, so trusting that check
-  // ahead of hls.js leaves the element erroring out on a stream that would
-  // otherwise have worked.
+  // iOS: the system player, not hls.js. Since iOS 17.1 hls.js also runs there
+  // (ManagedMediaSource), but only native HLS gives AirPlay, the lock-screen
+  // controls, sound in the background and the iPhone's own fullscreen. A signed
+  // stream still needs hls.js, because only it can append the signature.
+  if (IS_IOS && !signedQuery && video.canPlayType("application/vnd.apple.mpegurl")) {
+    video.src = url;
+    video.play().catch(() => {});
+    return;
+  }
+
+  // hls.js first everywhere else. Chrome reports "maybe" for canPlayType of an
+  // HLS manifest but cannot actually play one without MSE, so trusting that
+  // check ahead of hls.js leaves the element erroring out on a stream that
+  // would otherwise have worked.
   if (window.Hls && window.Hls.isSupported()) {
     // Short, shallow retries inside hls.js on purpose. retryOrFail() does the
     // real retrying, alternating direct and relay, which recovers more than
@@ -1504,8 +1520,10 @@ stage.addEventListener("pointerleave", (ev) => {
 const fsSupported = Boolean(document.fullscreenEnabled && stage.requestFullscreen);
 // The native fullscreen button takes the bare <video>, leaving the arrows and
 // banner behind; where the stage itself can go fullscreen, use that instead.
+// The iPhone has no element fullscreen at all, only the video's own, so the
+// button stays and hands over to that.
 if (fsSupported) video.setAttribute("controlslist", "nofullscreen");
-else document.getElementById("s-fs").hidden = true;
+else if (!video.webkitEnterFullscreen) document.getElementById("s-fs").hidden = true;
 
 function toggleFullscreen() {
   if (document.fullscreenElement) {
@@ -2355,6 +2373,27 @@ function initPwa() {
   const btn = document.getElementById("install");
   if (!btn) return;
   let prompt = null;
+
+  // iOS never fires beforeinstallprompt: installing is Share → Add to Home
+  // Screen, which no page can trigger. So in a browser tab the button opens a
+  // short how-to instead, and once launched from the home screen it stays away.
+  const standalone = navigator.standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches;
+  if (IS_IOS) {
+    if (standalone) return;
+    const sheet = document.getElementById("ios-install");
+    const close = () => sheet.removeAttribute("open");
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      sheet.setAttribute("open", "");
+      document.getElementById("ios-install-close").focus();
+    });
+    document.getElementById("ios-install-close").addEventListener("click", close);
+    sheet.addEventListener("click", (ev) => {
+      if (ev.target === sheet) close();
+    });
+    return;
+  }
 
   window.addEventListener("beforeinstallprompt", (ev) => {
     // Chrome would otherwise show its own mini-infobar; we want the button.

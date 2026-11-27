@@ -352,5 +352,25 @@
   </div>
 </div>
 
+<!-- iOS install how-to. Safari offers no install prompt a page can call, so
+     the Εγκατάσταση button opens this instead (see initPwa in app.js). -->
+<div class="sheet" id="ios-install" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+  <div class="sheet-box">
+    <div class="sheet-head">
+      <b id="ios-install-title">Εγκατάσταση στο iPhone / iPad</b>
+      <button class="icon-btn" id="ios-install-close" type="button" aria-label="Κλείσιμο">
+        <svg aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <ol class="ios-steps">
+      <li>Πατήστε <b>Κοινοποίηση</b> <svg class="ios-share" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 10H5v11h14V10h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> στη γραμμή του Safari
+        (στο iPad πάνω δεξιά, στο iPhone κάτω ή στο <b>⋯</b>).</li>
+      <li>Επιλέξτε <b>Προσθήκη στην οθόνη Αφετηρίας</b> — αν δεν φαίνεται, κυλήστε τη λίστα προς τα κάτω.</li>
+      <li>Πατήστε <b>Προσθήκη</b>. Το <b>TV &amp; Radio</b> ανοίγει πια από την αρχική οθόνη σε πλήρη οθόνη, χωρίς γραμμές του browser.</li>
+    </ol>
+    <p class="sheet-empty">Το ραδιόφωνο συνεχίζει με κλειδωμένη οθόνη, και τα κανάλια στέλνονται στην τηλεόραση με AirPlay από το κουμπί του βίντεο.</p>
+  </div>
+</div>
+
 </body>
 </html>

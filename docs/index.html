@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Greek TV &amp; Radio — Εγκατάσταση</title>
-<meta name="description" content="Εγκαταστήστε το Greek TV &amp; Radio στον υπολογιστή ή στο κινητό σας: Windows, macOS, Linux, Android.">
+<meta name="description" content="Εγκαταστήστε το Greek TV &amp; Radio στον υπολογιστή ή στο κινητό σας: Windows, macOS, Linux, Android, iPhone και iPad.">
 <meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B1018" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon-192.png">
@@ -253,15 +253,21 @@ footer{margin-top:28px; font-size:12.5px; color:var(--muted); text-align:center}
   <div role="tabpanel" id="p-ios" aria-labelledby="t-ios" hidden>
     <ol class="steps">
       <li>
-        <b>Το iPhone δεν μπορεί να τρέξει τον διακομιστή</b> — το iOS δεν το επιτρέπει.
-        <p>Εγκαταστήστε το σε έναν υπολογιστή στο ίδιο Wi-Fi (Windows, Mac ή Linux, δείτε τις άλλες καρτέλες).</p>
+        <b>Εγκαταστήστε το σε έναν υπολογιστή στο ίδιο Wi-Fi</b> (Windows, Mac ή Linux — δείτε τις άλλες καρτέλες).
+        <p>Το iOS δεν αφήνει εφαρμογές να τρέχουν διακομιστή στο παρασκήνιο, οπότε το iPhone χρησιμοποιεί αυτόν του υπολογιστή.</p>
       </li>
       <li>
         <b>Ανοίξτε στο Safari τη διεύθυνση «Phone / TV on the same Wi-Fi»</b>
         που εμφανίζει ο υπολογιστής, π.χ. <code>http://192.168.1.20:3000</code>.
       </li>
       <li>
-        <b>Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας</b> για εικονίδιο.
+        <b>Πατήστε «Εγκατάσταση» στην κορυφή της σελίδας</b> — ή <b>Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας</b>.
+        Ανοίγει πια από την αρχική οθόνη σε πλήρη οθόνη, σαν κανονική εφαρμογή.
+      </li>
+      <li>
+        <b>Στην τηλεόραση</b> με AirPlay, από το κουμπί του βίντεο. Το ραδιόφωνο παίζει και με κλειδωμένη οθόνη.
+        <p class="note">Το iPhone παίζει όσο ο υπολογιστής είναι ανοιχτός. Για πρόσβαση από παντού, ανεβάστε το σε έναν δωρεάν διακομιστή:
+        <a href="https://github.com/tkafkas82/greektv/blob/main/deploy/README.md" target="_blank" rel="noopener">οδηγίες</a>.</p>
       </li>
     </ol>
   </div>
@@ -384,8 +390,8 @@ footer{margin-top:28px; font-size:12.5px; color:var(--muted); text-align:center}
 
   openBtn.addEventListener("click", async () => {
     if (detected === "ios") {
-      setPill("no", "Όχι σε iPhone");
-      statusText.textContent = "Στο iPhone ανοίξτε τη διεύθυνση που δείχνει ο υπολογιστής σας (δείτε την καρτέλα iPhone / iPad).";
+      setPill("no", "Από τον υπολογιστή");
+      statusText.textContent = "Στο iPhone / iPad ανοίξτε στο Safari τη διεύθυνση «Phone / TV on the same Wi-Fi» που δείχνει ο υπολογιστής σας (δείτε την καρτέλα iPhone / iPad).";
       return;
     }
     openBtn.disabled = true;

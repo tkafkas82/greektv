@@ -39,6 +39,7 @@ if not, and refreshes the app whenever `main` has a newer commit.
 | **macOS** | Terminal: `curl -fsSL https://raw.githubusercontent.com/tkafkas82/greektv/main/install/install.sh \| bash` — or `install/GreekTV-Mac.command` (right-click → Open the first time) | **Greek TV** in `~/Applications` (Spotlight) |
 | **Linux** | same `curl … install.sh \| bash` line | **Greek TV** in the applications menu |
 | **Android** | Install [Termux](https://f-droid.org/packages/com.termux/) from F-Droid, then `pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/tkafkas82/greektv/main/install/install.sh \| bash` | Termux:Widget home-screen button **Greek TV** |
+| **iPhone / iPad** | Nothing on the device — iOS can't keep a server running. Install on a computer on the same Wi-Fi, open its “Phone / TV on the same Wi-Fi” address in Safari, tap **Εγκατάσταση** (or Share → Add to Home Screen) | **TV & Radio** on the home screen, full-screen; AirPlay to a TV |
 
 Everywhere there is also a `greektv start | stop | update | status` command
 (`node %LOCALAPPDATA%\GreekTV\greektv-launcher.mjs …` on Windows). Files go to
@@ -401,6 +402,15 @@ a fuller feed, `lib/epg.js` is the only file that needs to change.
 `manifest.webmanifest` plus `public/sw.js` make it installable; the header shows
 an **Εγκατάσταση** button only when the browser fires
 `beforeinstallprompt`, so it never advertises an install that cannot happen.
+
+iOS never fires that event — installing there is Share → Add to Home Screen,
+which no page can trigger — so on iPhone and iPad (in a browser tab, not once
+launched from the home screen) the button opens a short how-to sheet instead.
+iOS also plays every stream through the system player rather than hls.js,
+even though hls.js runs there since iOS 17.1: only native HLS gives AirPlay,
+lock-screen controls, background audio and the iPhone's own fullscreen (the
+stage fullscreen button hands over to it). Signed streams (`carryQuery`) still
+go through hls.js, which is the only thing that can append the signature.
 
 Icons are the nine category hues as a 3×3 grid — the dial itself — rendered to
 PNG from `public/icons/`. The launch splash reuses the same nine hues so the
