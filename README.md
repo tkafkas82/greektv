@@ -25,7 +25,28 @@ deployment. Nothing to install — there is no `node_modules`.
 **Start here: <https://tkafkas82.github.io/greektv/>** — it detects the
 visitor's platform and shows the steps below for it, with copy buttons, and an
 "already installed? open it" button that finds a running local server. It is
-`docs/index.html`, served by GitHub Pages from `main:/docs`.
+`docs/index.html`, published with the app copy below by
+`.github/workflows/pages.yml` on every push to `main` (repo Settings → Pages →
+Source must be **GitHub Actions**).
+
+### The GitHub Pages copy
+
+iOS can't keep a server running, so iPhones and iPads get
+<https://tkafkas82.github.io/greektv/app/>: `public/` published as plain files
+by `scripts/build-pages.mjs`, which only makes `index.html`'s links relative and
+adds `<meta name="greektv-static">`. That marker switches `app.js` into
+`STATIC` mode, which works without `/api/*`:
+
+- no programme guide or song titles (the grid says so instead of erroring);
+- no relay, so the ~20 channels that need it (plain-`http` streams on an
+  `https` page, `RELAY_ONLY_HOSTS` such as Ant1) fall back to their embedded
+  page, and failed streams retry directly instead of through the relay;
+- rotating streams resolve in the browser only, falling back to the catalogue URL;
+- channel links are `#ch=<slug>`, since Pages can't rewrite `/c/<slug>`.
+
+Everything else, including direct streams, radio, embedded pages, favourites
+and the install sheet, behaves as on the server. `node scripts/build-pages.mjs`
+builds it into `_site/` to try locally.
 
 One line sets everything up: it uses Node 18+ if present or downloads a
 private copy of the current Node LTS (no admin rights, nothing system-wide),
@@ -39,7 +60,7 @@ if not, and refreshes the app whenever `main` has a newer commit.
 | **macOS** | Terminal: `curl -fsSL https://raw.githubusercontent.com/tkafkas82/greektv/main/install/install.sh \| bash` — or `install/GreekTV-Mac.command` (right-click → Open the first time) | **Greek TV** in `~/Applications` (Spotlight) |
 | **Linux** | same `curl … install.sh \| bash` line | **Greek TV** in the applications menu |
 | **Android** | Install [Termux](https://f-droid.org/packages/com.termux/) from F-Droid, then `pkg install -y curl && curl -fsSL https://raw.githubusercontent.com/tkafkas82/greektv/main/install/install.sh \| bash` | Termux:Widget home-screen button **Greek TV** |
-| **iPhone / iPad** | Nothing on the device — iOS can't keep a server running. Install on a computer on the same Wi-Fi, open its “Phone / TV on the same Wi-Fi” address in Safari, tap **Εγκατάσταση** (or Share → Add to Home Screen) | **TV & Radio** on the home screen, full-screen; AirPlay to a TV |
+| **iPhone / iPad** | Nothing to install — open **<https://tkafkas82.github.io/greektv/app/>** in Safari and tap **Εγκατάσταση** (or Share → Add to Home Screen). That is a server-less copy (see [The GitHub Pages copy](#the-github-pages-copy)); for the full app, open a computer's “Phone / TV on the same Wi-Fi” address instead | **TV & Radio** on the home screen, full-screen; AirPlay to a TV |
 
 Everywhere there is also a `greektv start | stop | update | status` command
 (`node %LOCALAPPDATA%\GreekTV\greektv-launcher.mjs …` on Windows). Files go to

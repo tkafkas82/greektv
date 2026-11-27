@@ -1,15 +1,25 @@
 // Greek TV & Radio - grid, search, guide overlay and player.
 
-// Root-absolute so a /c/<slug> deep link doesn't resolve this to /c/channels.js.
-import { CHANNELS, CATEGORIES, CATEGORY_ORDER, RELAY_ONLY_HOSTS } from "/channels.js";
-import { RESOLVERS, acceptableUrl } from "/resolvers.js";
-import { logoFor } from "/logos.js";
+// Module-relative, which resolves the same from a /c/<slug> deep link and from
+// the GitHub Pages copy under /greektv/app/.
+import { CHANNELS, CATEGORIES, CATEGORY_ORDER, RELAY_ONLY_HOSTS } from "./channels.js";
+import { RESOLVERS, acceptableUrl } from "./resolvers.js";
+import { logoFor } from "./logos.js";
 
 const EPG_REFRESH_MS = 5 * 60 * 1000;
 const TICK_MS = 30 * 1000;
 // Tracks change far faster than programmes, but each poll reads a live stream
 // server-side, so this is as tight as is polite to the stations.
 const SONG_REFRESH_MS = 35 * 1000;
+
+/* The GitHub Pages copy (built by .github/workflows/pages.yml) is plain files
+   with no server behind it: no /api/*, so no programme guide, song titles,
+   relay or server-side resolve, and no /c/<slug> rewrite, so channel links
+   use #ch=<slug>. Everything that plays straight from the browser still does.
+   That build marks index.html with <meta name="greektv-static">. */
+const STATIC = Boolean(document.querySelector('meta[name="greektv-static"]'));
+/** The app's own address: "/" on the server, /greektv/app/ on Pages. */
+const HOME = STATIC ? new URL("./", import.meta.url).pathname : "/";
 
 /* iPhone, iPad and iPod. iPadOS asks for desktop sites and reports itself as a
    Mac, so a touch screen is what gives it away. Every iOS browser is WebKit
@@ -404,6 +414,13 @@ const statusEl = document.getElementById("guide-status");
 const statusText = document.getElementById("guide-text");
 
 async function loadGuide() {
+  if (STATIC) {
+    statusEl.className = "guide-status warn";
+    statusText.textContent =
+      "Χωρίς πρόγραμμα σε αυτή την έκδοση· τα κανάλια παίζουν κανονικά. " +
+      "Το πρόγραμμα εμφανίζεται όταν το ανοίγετε από τον υπολογιστή σας.";
+    return;
+  }
   try {
     const res = await fetch(`/api/epg?at=${Date.now()}`, { headers: { accept: "application/json" } });
 
@@ -508,8 +525,10 @@ const mustRelay = (url) =>
    id or a slug. */
 const DEFAULT_EMBED_NOTE = embedNote.innerHTML;
 const BASE_TITLE = document.title;
-const channelPath = (ch) => `/c/${ch.slug}`;
+const channelPath = (ch) => (STATIC ? `${HOME}#ch=${ch.slug}` : `/c/${ch.slug}`);
 const channelLink = (ch) => `${location.origin}${channelPath(ch)}`;
+/** Whether the address bar already shows `ch`. */
+const atChannel = (ch) => location.pathname + (STATIC ? location.hash : "") === channelPath(ch);
 
 function lookup(key) {
   const k = decodeURIComponent(String(key)).toLowerCase();
@@ -789,6 +808,7 @@ async function saveSong(ch) {
   persistSaved();
   paintSaveButtons();
 
+  if (STATIC) return;
   try {
     const res = await fetch(`/api/track?q=${encodeURIComponent(text)}`, {
       headers: { accept: "application/json" },
@@ -876,7 +896,7 @@ document.getElementById("mb-save").addEventListener("click", () => {
 
 /* --------------------------------------------------------- what's playing */
 async function loadSongs() {
-  if (!CHANNELS.some((ch) => ch.audio)) return;
+  if (STATIC || !CHANNELS.some((ch) => ch.audio)) return;
   try {
     const res = await fetch("/api/nowplaying", { headers: { accept: "application/json" } });
     const data = await res.json();
@@ -913,7 +933,8 @@ function retryOrFail(reason) {
   const ch = playing;
   if (!ch || retryTimer) return;
 
-  if (!usedRelay) {
+  // No relay without a server: go straight to the plain retries.
+  if (!usedRelay && !STATIC) {
     usedRelay = true;
     showNote("Δοκιμή μέσω διακομιστή…", "Η απευθείας σύνδεση απέτυχε.", { spin: true });
     attach(relayUrl(playingUrl), { audio: ch.audio });
@@ -923,7 +944,7 @@ function retryOrFail(reason) {
   if (retries < STREAM_RETRIES) {
     retries += 1;
     const n = retries;
-    const direct = n % 2 === 1 && !mustRelay(playingUrl);
+    const direct = STATIC || (n % 2 === 1 && !mustRelay(playingUrl));
     teardown();
     showNote(`Νέα προσπάθεια ${n}/${STREAM_RETRIES}…`, "Η ροή δεν αποκρίθηκε, δοκιμάζουμε ξανά.", {
       spin: true,
@@ -1168,7 +1189,7 @@ function carrySignature({ host, search }) {
 
 async function resolveUrl(ch, resolver) {
   const here = await resolveHere(resolver);
-  if (here) return here;
+  if (here || STATIC) return here || ch.stream;
 
   try {
     const res = await fetch(`/api/resolve?ch=${ch.id}`, { headers: { accept: "application/json" } });
@@ -1221,7 +1242,7 @@ async function loadChannel(ch, { push = true } = {}) {
   // docked: the page underneath is the grid, and its URL says so.
   if (!isDocked()) {
     document.title = `${ch.name} · Greek TV & Radio`;
-    if (push && location.pathname !== channelPath(ch)) {
+    if (push && !atChannel(ch)) {
       history.pushState({ ch: ch.id }, "", channelPath(ch));
     }
   }
@@ -1238,6 +1259,11 @@ async function loadChannel(ch, { push = true } = {}) {
     // https page, and a host in RELAY_ONLY_HOSTS refuses the page outright.
     // Either way, going straight to the relay saves the viewer a timeout.
     const relayed = mustRelay(url);
+    if (relayed && STATIC) {
+      failed("Αυτό το κανάλι χρειάζεται τον διακομιστή: ανοίξτε το από τον υπολογιστή σας");
+      syncStage();
+      return;
+    }
     if (relayed) usedRelay = true;
     attach(relayed ? relayUrl(url) : url, { audio: ch.audio });
     syncStage();
@@ -1960,7 +1986,7 @@ function dockPlayer({ push = true } = {}) {
   document.body.style.overflow = "";
   document.getElementById("dock-name").textContent = playing.name;
   document.title = BASE_TITLE;
-  if (push && channelFromUrl()) history.pushState({}, "", "/");
+  if (push && channelFromUrl()) history.pushState({}, "", HOME);
   if (lastFocus && lastFocus.isConnected) lastFocus.focus();
 }
 
@@ -1971,7 +1997,7 @@ function expandPlayer({ push = true } = {}) {
   document.body.style.overflow = "hidden";
   buildSwitcher();
   document.title = `${playing.name} · Greek TV & Radio`;
-  if (push && location.pathname !== channelPath(playing)) {
+  if (push && !atChannel(playing)) {
     history.pushState({ ch: playing.id }, "", channelPath(playing));
   }
   document.getElementById("p-close").focus();
@@ -2000,7 +2026,7 @@ function closePlayer({ push = true, stop = false } = {}) {
   // teardown() left the radio running on purpose; the bar takes it from here.
   paintMiniBar();
   document.title = BASE_TITLE;
-  if (push && channelFromUrl()) history.pushState({}, "", "/");
+  if (push && channelFromUrl()) history.pushState({}, "", HOME);
   if (lastFocus && lastFocus.isConnected) lastFocus.focus();
 }
 
@@ -2364,7 +2390,7 @@ function initPwa() {
     // After load, so the worker never competes with the first paint or the
     // guide request for bandwidth.
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
+      navigator.serviceWorker.register(`${HOME}sw.js`).catch(() => {
         /* an unregistered worker costs nothing - the app is fine without it */
       });
     });
@@ -2435,9 +2461,9 @@ if (deepLinked) {
   // entry - Back should leave the site, not re-close the player.
   history.replaceState({ ch: deepLinked.id }, "", channelPath(deepLinked));
   openPlayer(deepLinked, { push: false });
-} else if (location.pathname.startsWith("/c/")) {
+} else if (location.pathname.startsWith("/c/") || (STATIC && location.hash.startsWith("#ch="))) {
   // A link to a channel that no longer exists shouldn't leave a dead URL up.
-  history.replaceState({}, "", "/");
+  history.replaceState({}, "", HOME);
 }
 
 setInterval(loadGuide, EPG_REFRESH_MS);

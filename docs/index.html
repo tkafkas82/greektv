@@ -253,21 +253,17 @@ footer{margin-top:28px; font-size:12.5px; color:var(--muted); text-align:center}
   <div role="tabpanel" id="p-ios" aria-labelledby="t-ios" hidden>
     <ol class="steps">
       <li>
-        <b>Εγκαταστήστε το σε έναν υπολογιστή στο ίδιο Wi-Fi</b> (Windows, Mac ή Linux — δείτε τις άλλες καρτέλες).
-        <p>Το iOS δεν αφήνει εφαρμογές να τρέχουν διακομιστή στο παρασκήνιο, οπότε το iPhone χρησιμοποιεί αυτόν του υπολογιστή.</p>
+        <b>Ανοίξτε την εφαρμογή στο Safari.</b> Δεν χρειάζεται υπολογιστής ούτε εγκατάσταση από το App Store.
+        <a class="btn" href="app/">Άνοιγμα Greek TV &amp; Radio</a>
       </li>
       <li>
-        <b>Ανοίξτε στο Safari τη διεύθυνση «Phone / TV on the same Wi-Fi»</b>
-        που εμφανίζει ο υπολογιστής, π.χ. <code>http://192.168.1.20:3000</code>.
-      </li>
-      <li>
-        <b>Πατήστε «Εγκατάσταση» στην κορυφή της σελίδας</b> — ή <b>Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας</b>.
-        Ανοίγει πια από την αρχική οθόνη σε πλήρη οθόνη, σαν κανονική εφαρμογή.
+        <b>Πατήστε «Εγκατάσταση» στην κορυφή της εφαρμογής</b> — ή <b>Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας</b>.
+        Από εκεί και πέρα ανοίγει από την αρχική οθόνη, σε πλήρη οθόνη, σαν κανονική εφαρμογή.
       </li>
       <li>
         <b>Στην τηλεόραση</b> με AirPlay, από το κουμπί του βίντεο. Το ραδιόφωνο παίζει και με κλειδωμένη οθόνη.
-        <p class="note">Το iPhone παίζει όσο ο υπολογιστής είναι ανοιχτός. Για πρόσβαση από παντού, ανεβάστε το σε έναν δωρεάν διακομιστή:
-        <a href="https://github.com/tkafkas82/greektv/blob/main/deploy/README.md" target="_blank" rel="noopener">οδηγίες</a>.</p>
+        <p class="note">Σε αυτή την έκδοση δεν εμφανίζεται το τρέχον πρόγραμμα και ο τίτλος του τραγουδιού, και μερικά κανάλια (π.χ. ANT1) δεν παίζουν·
+        αυτά χρειάζονται τον διακομιστή. Αν έχετε υπολογιστή στο ίδιο Wi-Fi με το Greek TV εγκατεστημένο, ανοίξτε τη διεύθυνση «Phone / TV on the same Wi-Fi» που δείχνει για την πλήρη έκδοση.</p>
       </li>
     </ol>
   </div>
@@ -390,8 +386,8 @@ footer{margin-top:28px; font-size:12.5px; color:var(--muted); text-align:center}
 
   openBtn.addEventListener("click", async () => {
     if (detected === "ios") {
-      setPill("no", "Από τον υπολογιστή");
-      statusText.textContent = "Στο iPhone / iPad ανοίξτε στο Safari τη διεύθυνση «Phone / TV on the same Wi-Fi» που δείχνει ο υπολογιστής σας (δείτε την καρτέλα iPhone / iPad).";
+      // iOS can't run the server, so it gets the server-less copy instead.
+      location.href = "app/";
       return;
     }
     openBtn.disabled = true;

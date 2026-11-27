@@ -21,23 +21,28 @@
 // running new markup against old script - which looks like a UI bug and is not
 // one. The cache here is for going offline, not for speed.
 //
+// Paths are relative to the worker's own scope: "/" on the server, and
+// /greektv/app/ for the GitHub Pages copy.
+//
 // Bump VERSION to invalidate the shell. Old caches are dropped on activate.
 
-const VERSION = "v32";
+const VERSION = "v33";
 const SHELL = `greektv-shell-${VERSION}`;
 
+const SCOPE = self.registration.scope;
 const ASSETS = [
-  "/",
-  "/app.js",
-  "/channels.js",
-  "/logos.js",
-  "/resolvers.js",
-  "/styles.css",
-  "/manifest.webmanifest",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable-512.png",
-];
+  "./",
+  "app.js",
+  "channels.js",
+  "logos.js",
+  "resolvers.js",
+  "styles.css",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+].map((p) => new URL(p, SCOPE).href);
+const API = new URL("api/", SCOPE).pathname;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -65,13 +70,13 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith(API)) return;
 
   // Navigations, including every /c/<slug> deep link, resolve to the same
-  // document. Cache under "/" rather than the requested path, because a deep
-  // link was never cached under its own URL.
+  // document. Cache under the scope root rather than the requested path,
+  // because a deep link was never cached under its own URL.
   const isNav = req.mode === "navigate";
-  const key = isNav ? "/" : req;
+  const key = isNav ? ASSETS[0] : req;
 
   event.respondWith(
     fetch(req)

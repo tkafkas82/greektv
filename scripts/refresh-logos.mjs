@@ -298,15 +298,19 @@ ${rows.join("\n")}
 // empty bands.
 export const WIDE = new Set([${wide.map((f) => JSON.stringify(f)).join(", ")}]);
 
+/** Where the logos live: next to this module, wherever the app is served. */
+const LOGO_DIR = new URL("logos/", import.meta.url).pathname;
+
 /**
  * A channel's logo - where it is and how a plate should fit it - or null.
  *
- * The path is root-absolute for the same reason app.js's imports are: a
- * /c/<slug> deep link would otherwise resolve a relative one to /c/logos/...
+ * The path comes from this module's own URL, not the page's: a /c/<slug> deep
+ * link would resolve a page-relative one to /c/logos/..., and the GitHub Pages
+ * copy lives under /greektv/app/ rather than at the root.
  */
 export function logoFor(ch) {
   const file = LOGOS[ch.slug];
-  return file ? { url: \`/logos/\${file}\`, wide: WIDE.has(file) } : null;
+  return file ? { url: \`\${LOGO_DIR}\${file}\`, wide: WIDE.has(file) } : null;
 }
 `;
 
