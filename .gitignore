@@ -7,5 +7,4 @@ node_modules/
 .env.local
 .DS_Store
 *.log
-*.log.err
 _site/
